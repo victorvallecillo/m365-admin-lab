@@ -1,8 +1,8 @@
 # ☁️ Microsoft 365 Admin Lab
 
-Hands-on administration of a Microsoft 365 E5 Developer Tenant, documenting real configurations for Entra ID, Exchange Online, Microsoft Intune, and Conditional Access. Built to demonstrate practical M365 admin skills for IT Support and Systems Administration roles.
+Hands-on practice in a Microsoft 365 E5 Developer sandbox, documenting lab configurations for Entra ID, Exchange Online, Microsoft Intune, and Conditional Access. Built to demonstrate practical M365 admin skills for IT Support and Systems Administration roles.
 
-> **Author:** Victor Vallecillo — IT Support Specialist | Google IT Support Certified | CS50 Harvard  
+> **Portfolio project:** Microsoft 365 administration · Google IT Support Professional Certificate · CS50 Harvard  
 > **Tenant:** Microsoft 365 Developer Program (E5 sandbox — 25 users, all M365 services)  
 > **Tenant domain:** victorlab.onmicrosoft.com
 
@@ -18,8 +18,12 @@ m365-admin-lab/
 │   └── conditional-access-policies.md  # 6 CA policies with full config + rationale
 ├── exchange/
 │   └── exchange-online-guide.md   # Mailboxes, shared mailboxes, transport rules, JML
-└── intune/
-    └── intune-guide.md            # Compliance, config profiles, app deployment, MAM
+├── intune/
+│   └── intune-guide.md            # Compliance, config profiles, app deployment, MAM
+└── support-cases/
+    ├── microsoft-365-sign-in.md
+    ├── new-starter-access.md
+    └── compliant-device-access.md
 ```
 
 ---
@@ -87,6 +91,16 @@ m365-admin-lab/
 - [x] Microsoft 365 Apps deployment (Word, Excel, PowerPoint, Outlook, Teams)
 - [x] iOS App Protection Policy for BYOD
 - [x] Device inventory reporting via Graph PowerShell
+
+---
+
+## Support scenarios
+
+These are simulated exercises for the developer sandbox. They use fictional users and contain no production incidents or personal data.
+
+- [Microsoft 365 sign-in issue](support-cases/microsoft-365-sign-in.md) — trace an access failure through Entra ID and Conditional Access.
+- [New starter cannot access Microsoft 365](support-cases/new-starter-access.md) — check the account, group-based licensing, mailbox, and device setup.
+- [Admin blocked by device compliance](support-cases/compliant-device-access.md) — use the sign-in and Intune records to find the cause without weakening access policies.
 
 ---
 
