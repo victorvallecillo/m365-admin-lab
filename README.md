@@ -96,11 +96,11 @@ m365-admin-lab/
 
 ## Support scenarios
 
-These are simulated exercises for the developer sandbox. They use fictional users and contain no production incidents or personal data.
+The scenarios use test accounts in the developer tenant.
 
-- [Microsoft 365 sign-in issue](support-cases/microsoft-365-sign-in.md) — trace an access failure through Entra ID and Conditional Access.
-- [New starter cannot access Microsoft 365](support-cases/new-starter-access.md) — check the account, group-based licensing, mailbox, and device setup.
-- [Admin blocked by device compliance](support-cases/compliant-device-access.md) — use the sign-in and Intune records to find the cause without weakening access policies.
+- [Microsoft 365 sign-in issue](support-cases/microsoft-365-sign-in.md)
+- [New starter cannot access Microsoft 365](support-cases/new-starter-access.md)
+- [Admin blocked by device compliance](support-cases/compliant-device-access.md)
 
 ---
 
