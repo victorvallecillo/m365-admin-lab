@@ -1,7 +1,7 @@
 # Microsoft Entra ID (Azure AD) — Configuration Guide
 
-> All configurations performed in the Microsoft 365 Developer Tenant.  
-> Tenant domain: `victorlab.onmicrosoft.com`
+> These are lab notes using fictional example identities. No tenant or production configuration is included in this repository.  
+> Example domain: `victorlab.onmicrosoft.com`
 
 ---
 
@@ -10,10 +10,10 @@
 ### Getting a Free Developer Tenant
 1. Go to [Microsoft 365 Developer Program](https://developer.microsoft.com/en-us/microsoft-365/dev-program)
 2. Sign in with a Microsoft account → Join the program
-3. Set up E5 sandbox → Instant sandbox (pre-populated with users) or Configurable
-4. **Instant sandbox** was used here — comes with 25 pre-licensed users
+3. Check the Developer Program dashboard for an eligible sandbox. Microsoft currently provisions qualifying subscriptions as instant sandboxes.
+4. The original exercises used a preconfigured sandbox. Availability and eligibility change; see the current Microsoft guidance in the [lab README](../README.md).
 
-> **Tip:** The E5 subscription renews automatically every 90 days as long as you show active development activity. Using Graph Explorer counts as activity.
+> **Availability note:** Developer subscriptions are eligibility-based and legacy sandboxes are being retired. Current renewal and migration details are in the [lab README](../README.md); check Microsoft’s dashboard before relying on a sandbox for a long-running exercise.
 
 ---
 
@@ -47,42 +47,65 @@ Security Group: LIC-M365-E5
 # Connect to Microsoft Graph
 Connect-MgGraph -Scopes "User.ReadWrite.All", "Group.ReadWrite.All"
 
-# Create a user
-$PasswordProfile = @{
-    ForceChangePasswordNextSignIn = $true
-    Password = "TempPass@2024!"
-}
+# New-MgUser requires a temporary password in plain text at request time.
+# Read it without echoing, keep it in memory only, and force a change at sign-in.
+$SecureTemp = Read-Host -Prompt "Temporary password for Alice Johnson" -AsSecureString
+$PasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureTemp)
+try {
+    $TemporaryPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($PasswordPointer)
+    $PasswordProfile = @{
+        ForceChangePasswordNextSignIn = $true
+        Password = $TemporaryPassword
+    }
 
-New-MgUser `
-    -DisplayName "Alice Johnson" `
-    -GivenName "Alice" `
-    -Surname "Johnson" `
-    -UserPrincipalName "alice.johnson@victorlab.onmicrosoft.com" `
-    -MailNickname "alice.johnson" `
-    -PasswordProfile $PasswordProfile `
-    -AccountEnabled `
-    -Department "Sales" `
-    -JobTitle "Sales Representative" `
-    -UsageLocation "CH"
+    New-MgUser `
+        -DisplayName "Alice Johnson" `
+        -GivenName "Alice" `
+        -Surname "Johnson" `
+        -UserPrincipalName "alice.johnson@victorlab.onmicrosoft.com" `
+        -MailNickname "alice.johnson" `
+        -PasswordProfile $PasswordProfile `
+        -AccountEnabled `
+        -Department "Sales" `
+        -JobTitle "Sales Representative" `
+        -UsageLocation "CH"
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($PasswordPointer)
+    Remove-Variable TemporaryPassword, SecureTemp, PasswordProfile -ErrorAction SilentlyContinue
+}
 ```
 
 ### Bulk creation from CSV
 
+Use one-time temporary passwords, entered at the prompt per user. Do not save credentials in the CSV, source code, transcript, or ticket. The Graph request necessarily holds the password briefly in memory; limit execution to a test tenant and immediately force the user to change it.
+
+
 ```powershell
 Import-Csv "users.csv" | ForEach-Object {
-    $PP = @{ ForceChangePasswordNextSignIn = $true; Password = "Welcome@2024!" }
-    New-MgUser `
-        -DisplayName "$($_.FirstName) $($_.LastName)" `
-        -GivenName $_.FirstName `
-        -Surname $_.LastName `
-        -UserPrincipalName "$($_.FirstName.ToLower()).$($_.LastName.ToLower())@victorlab.onmicrosoft.com" `
-        -MailNickname "$($_.FirstName.ToLower()).$($_.LastName.ToLower())" `
-        -PasswordProfile $PP `
-        -AccountEnabled `
-        -Department $_.Department `
-        -JobTitle $_.Title `
-        -UsageLocation "CH"
-    Write-Host "Created: $($_.FirstName) $($_.LastName)"
+    $Upn = "$($_.FirstName.ToLower()).$($_.LastName.ToLower())@victorlab.onmicrosoft.com"
+    $SecureTemp = Read-Host -Prompt "Temporary password for $Upn" -AsSecureString
+    $PasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureTemp)
+    try {
+        $TemporaryPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($PasswordPointer)
+        $PasswordProfile = @{ ForceChangePasswordNextSignIn = $true; Password = $TemporaryPassword }
+        New-MgUser `
+            -DisplayName "$($_.FirstName) $($_.LastName)" `
+            -GivenName $_.FirstName `
+            -Surname $_.LastName `
+            -UserPrincipalName $Upn `
+            -MailNickname "$($_.FirstName.ToLower()).$($_.LastName.ToLower())" `
+            -PasswordProfile $PasswordProfile `
+            -AccountEnabled `
+            -Department $_.Department `
+            -JobTitle $_.Title `
+            -UsageLocation "CH"
+        Write-Host "Created: $Upn"
+    }
+    finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($PasswordPointer)
+        Remove-Variable TemporaryPassword, SecureTemp, PasswordProfile -ErrorAction SilentlyContinue
+    }
 }
 ```
 
